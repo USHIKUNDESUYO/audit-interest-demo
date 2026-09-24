@@ -1,0 +1,6 @@
+[
+  {"id":"A","estimated_interest":2000000,"difference":300000},
+  {"id":"B","estimated_interest":2000000,"difference":0},
+  {"id":"C","estimated_interest":null,"difference":null},
+  {"id":"D","estimated_interest":null,"difference":null}
+]

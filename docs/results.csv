@@ -1,0 +1,5 @@
+﻿id,estimated_interest,difference,calculation_status,review_status
+A,2000000,300000,算定値あり,会計士による確認前
+B,2000000,0,算定値あり,会計士による確認前
+C,,,算定不能,会計士による確認前
+D,,,算定不能,会計士による確認前

@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>支払利息の推定を、手元で確かめる | 星野宇潮</title>
+<style>
+:root{font-family:system-ui,"Yu Gothic",sans-serif;color:#1a3340;background:#eef3f5;line-height:1.8}*{box-sizing:border-box}body{margin:0}main{max-width:960px;margin:auto;padding:48px 24px}h1{font-size:clamp(28px,5vw,42px);line-height:1.4;margin:12px 0 20px}h2{font-size:23px;margin:6px 0}a{color:#14616d}header{padding:12px 0 32px}.eyebrow{letter-spacing:.09em;font-size:12px;color:#376a75;font-weight:700}.lead{max-width:740px;font-size:18px}.case,.intro{background:white;border:1px solid #d4dfe4;border-radius:16px;padding:28px;margin:24px 0}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}table{width:100%;border-collapse:collapse;font-size:14px}caption{text-align:left;font-weight:700;padding-bottom:8px}th,td{padding:10px 8px;border-bottom:1px solid #dce5e8;text-align:left}td{text-align:right}th{font-weight:500}.result{background:#eaf3f1;padding:20px;border-radius:10px}.result span{font-size:13px;display:block}.result strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.result p{font-size:13px}.notice{background:#fff5de;padding:12px 16px;border-left:3px solid #b88226;font-size:14px}.review,footer{font-size:13px;color:#506875}summary{cursor:pointer;font-weight:600;padding:8px 0}code{overflow-wrap:anywhere}footer{margin:32px 0}@media(max-width:650px){main{padding:24px 14px}.grid{grid-template-columns:1fr}.case,.intro{padding:20px}th,td{padding:8px 4px}h2{font-size:20px}}@media print{body{background:white}main{padding:0}.case{break-inside:avoid}details{display:none}}
+</style><main><header><p class="eyebrow">AUDIT SUPPORT / REPRODUCIBLE DEMO</p><h1>支払利息の推定を、<br>手元で確かめる。</h1><p class="lead">同じ入力から同じ算定値を出し、差異の理由は人が確認する。監査支援ツール「右筆」の計算方法をもとにした、架空データの公開教材です。</p>
+<p>制作：星野宇潮（公認会計士・税理士） · 2026年9月24日</p><p><a href="https://github.com/USHIKUNDESUYO/audit-interest-demo">コード・実行手順</a> / <a href="https://github.com/USHIKUNDESUYO/audit-interest-demo/blob/main/docs/article.md">解説記事</a></p></header>
+<section class="intro"><h2>この結果の作り方</h2><p>Pythonであらかじめ計算した結果を表示しています。生成AIや外部APIは使っていません。右筆全体のAI機能や性能を実演するものではなく、AIを業務に取り入れる際にも必要な数値の確認を扱います。</p>
+<p>平均残高 ＝（前期末残高 ＋ 当期末残高）÷ 2<br>代理利率 ＝ 前期支払利息 ÷ 前期末残高<br>推定支払利息 ＝ 平均残高 × 代理利率（円未満四捨五入）</p><p class="notice">前期・当期を各12か月、利率に大きな変化がないと仮定し、前期末残高を前期平均残高の代理にした推定です。契約金利・借入日・返済日による厳密な再計算ではありません。</p><p>入力を変える場合は、リポジトリの架空データJSONを編集して再実行してください。表示される事例・金額はすべて架空で、利用者の実測結果ではありません。</p></section><section class="case"><p class="eyebrow">A / 算定値あり</p>
+<h2>推定額と計上額に差がある</h2><p>期末残高が減った架空の例です。差額だけでは、誤りなのか、期中の借入や金利変更によるものかは分かりません。</p><div class="grid"><table><caption>架空の入力値</caption><tr><th>前期末借入金残高</th><td>120,000,000 円</td></tr><tr><th>当期末借入金残高</th><td>80,000,000 円</td></tr><tr><th>前期支払利息</th><td>2,400,000 円</td></tr><tr><th>当期支払利息計上額</th><td>2,300,000 円</td></tr></table>
+<div class="result"><span>推定支払利息</span><strong>2,000,000 円</strong><span>計上額 − 推定額</span><strong>300,000 円</strong>
+<p>平均残高：100,000,000 円<br>代理利率：2.000000%</p></div></div>
+<p class="notice">差額は判断の材料です。0円でも対象の漏れや契約条件の妥当性は確認されていません。</p>
+<details><summary>会計士が確認すること</summary><ul><li>対象とした借入金・社債が漏れていないか。</li><li>借入・返済の時期や金利変更により、推定の前提が崩れていないか。</li><li>契約書や返済予定表に照らして、差異をどう説明するか。</li><li>追加手続と判断理由を、元の監査調書へどう記録するか。</li></ul></details>
+<p class="review">確認状態：会計士による確認前。このデモは判断・署名を確定しません。</p></section><section class="case"><p class="eyebrow">B / 算定値あり</p>
+<h2>差額0円でも確認は残る</h2><p>推定額と計上額が一致する例です。入力されなかった借入や、帳簿にも入力にもない取引は、この比較からは発見できません。</p><div class="grid"><table><caption>架空の入力値</caption><tr><th>前期末借入金残高</th><td>120,000,000 円</td></tr><tr><th>当期末借入金残高</th><td>80,000,000 円</td></tr><tr><th>前期支払利息</th><td>2,400,000 円</td></tr><tr><th>当期支払利息計上額</th><td>2,000,000 円</td></tr></table>
+<div class="result"><span>推定支払利息</span><strong>2,000,000 円</strong><span>計上額 − 推定額</span><strong>0 円</strong>
+<p>平均残高：100,000,000 円<br>代理利率：2.000000%</p></div></div>
+<p class="notice">差額は判断の材料です。0円でも対象の漏れや契約条件の妥当性は確認されていません。</p>
+<details><summary>会計士が確認すること</summary><ul><li>対象とした借入金・社債が漏れていないか。</li><li>借入・返済の時期や金利変更により、推定の前提が崩れていないか。</li><li>契約書や返済予定表に照らして、差異をどう説明するか。</li><li>追加手続と判断理由を、元の監査調書へどう記録するか。</li></ul></details>
+<p class="review">確認状態：会計士による確認前。このデモは判断・署名を確定しません。</p></section><section class="case"><p class="eyebrow">C / 算定不能</p>
+<h2>前期の支払利息が分からない</h2><p>不明な値は0円で埋めず、未入力のままにします。前期の利息がなければ代理利率も推定額も算定しません。</p><div class="grid"><table><caption>架空の入力値</caption><tr><th>前期末借入金残高</th><td>120,000,000 円</td></tr><tr><th>当期末借入金残高</th><td>80,000,000 円</td></tr><tr><th>前期支払利息</th><td>算定不能／未入力</td></tr><tr><th>当期支払利息計上額</th><td>2,300,000 円</td></tr></table>
+<div class="result"><span>推定支払利息</span><strong>算定不能／未入力</strong><span>計上額 − 推定額</span><strong>算定不能／未入力</strong>
+<p>平均残高：100,000,000 円<br>代理利率：算定不能</p></div></div>
+<p class="notice">未入力：前期支払利息</p>
+<details><summary>会計士が確認すること</summary><ul><li>対象とした借入金・社債が漏れていないか。</li><li>借入・返済の時期や金利変更により、推定の前提が崩れていないか。</li><li>契約書や返済予定表に照らして、差異をどう説明するか。</li><li>追加手続と判断理由を、元の監査調書へどう記録するか。</li></ul></details>
+<p class="review">確認状態：会計士による確認前。このデモは判断・署名を確定しません。</p></section><section class="case"><p class="eyebrow">D / 算定不能</p>
+<h2>前期末残高が0円</h2><p>当期から借入がある架空の例です。前期末残高を分母にする推定方法は使えず、契約書や返済予定表など別の根拠が必要です。</p><div class="grid"><table><caption>架空の入力値</caption><tr><th>前期末借入金残高</th><td>0 円</td></tr><tr><th>当期末借入金残高</th><td>80,000,000 円</td></tr><tr><th>前期支払利息</th><td>0 円</td></tr><tr><th>当期支払利息計上額</th><td>900,000 円</td></tr></table>
+<div class="result"><span>推定支払利息</span><strong>算定不能／未入力</strong><span>計上額 − 推定額</span><strong>算定不能／未入力</strong>
+<p>平均残高：40,000,000 円<br>代理利率：算定不能</p></div></div>
+<p class="notice">前期末残高が0円のため、代理利率を算定できません。</p>
+<details><summary>会計士が確認すること</summary><ul><li>対象とした借入金・社債が漏れていないか。</li><li>借入・返済の時期や金利変更により、推定の前提が崩れていないか。</li><li>契約書や返済予定表に照らして、差異をどう説明するか。</li><li>追加手続と判断理由を、元の監査調書へどう記録するか。</li></ul></details>
+<p class="review">確認状態：会計士による確認前。このデモは判断・署名を確定しません。</p></section><footer>生成元データ SHA-256: <code>373bbe4efe08abb2ac31a88cec29d5b11b9e34c98bc6c60744867c8c0f2383e0</code><br>実行手順・入力例・期待出力・自動テストをリポジトリに収録。端末上で実行でき、APIキーは不要です。</footer></main></html>

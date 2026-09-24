@@ -1,0 +1,9 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"id":"A","title":"推定額と計上額に差がある","context":"期末残高が減った架空の例です。差額だけでは、誤りなのか、期中の借入や金利変更によるものかは分かりません。","prior_balance":120000000,"current_balance":80000000,"prior_interest":2400000,"current_interest":2300000},
+    {"id":"B","title":"差額0円でも確認は残る","context":"推定額と計上額が一致する例です。入力されなかった借入や、帳簿にも入力にもない取引は、この比較からは発見できません。","prior_balance":120000000,"current_balance":80000000,"prior_interest":2400000,"current_interest":2000000},
+    {"id":"C","title":"前期の支払利息が分からない","context":"不明な値は0円で埋めず、未入力のままにします。前期の利息がなければ代理利率も推定額も算定しません。","prior_balance":120000000,"current_balance":80000000,"prior_interest":null,"current_interest":2300000},
+    {"id":"D","title":"前期末残高が0円","context":"当期から借入がある架空の例です。前期末残高を分母にする推定方法は使えず、契約書や返済予定表など別の根拠が必要です。","prior_balance":0,"current_balance":80000000,"prior_interest":0,"current_interest":900000}
+  ]
+}
