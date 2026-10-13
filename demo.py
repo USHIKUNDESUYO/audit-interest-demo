@@ -96,9 +96,18 @@ def render_report(results, digest):
 <p>平均残高 ＝（前期末残高 ＋ 当期末残高）÷ 2<br>代理利率 ＝ 前期支払利息 ÷ 前期末残高<br>推定支払利息 ＝ 平均残高 × 代理利率（円未満四捨五入）</p><p class="notice">''' + WARNING + '''</p><p>入力を変える場合は、リポジトリの架空データJSONを編集して再実行してください。表示される事例・金額はすべて架空で、利用者の実測結果ではありません。</p></section>''' + "".join(cards) + f'''<footer>生成元データ SHA-256: <code>{digest}</code><br>実行手順・入力例・期待出力・自動テストをリポジトリに収録。端末上で実行でき、APIキーは不要です。</footer></main></html>'''
 
 
+def unique_fields(pairs):
+    values = {}
+    for key, value in pairs:
+        if key in values:
+            raise ValueError(f"JSONの項目名 {key!r} が同じオブジェクト内で重複しています。1つに直してください。")
+        values[key] = value
+    return values
+
+
 def build(source, out):
     raw = source.read_bytes()
-    data = json.loads(raw.decode("utf-8-sig"))
+    data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_fields)
     results = [calculate(case) for case in validate(data)]
     digest = hashlib.sha256(raw).hexdigest()
     out.mkdir(parents=True, exist_ok=True)

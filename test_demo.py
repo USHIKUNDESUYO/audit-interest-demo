@@ -2,6 +2,8 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 from demo import build, calculate, render_report, validate
 
@@ -83,6 +85,67 @@ class DemoTests(unittest.TestCase):
         expected = json.loads((Path(__file__).parent / 'data/expected.json').read_text(encoding='utf-8'))
         actual = [{key: calculate(c)[key] for key in ('id', 'estimated_interest', 'difference')} for c in DATA['cases']]
         self.assertEqual(actual, expected)
+
+
+class DuplicateJsonTests(unittest.TestCase):
+    def build_text(self, text):
+        with tempfile.TemporaryDirectory(prefix='synthetic-audit-json-') as temp:
+            source = Path(temp) / 'input.json'
+            source.write_text(text, encoding='utf-8')
+            return build(source, Path(temp) / 'out')
+
+    def text_with_duplicate_amount(self, second_value):
+        text = json.dumps(DATA)
+        marker = '"prior_balance": ' + str(DATA['cases'][0]['prior_balance'])
+        self.assertIn(marker, text)
+        return text.replace(marker, marker + ', "prior_balance": ' + str(second_value), 1)
+
+    def test_duplicate_amount_does_not_silently_select_a_value(self):
+        for second in [DATA['cases'][0]['prior_balance'], 200000000]:
+            with self.subTest(second=second), self.assertRaisesRegex(ValueError, 'prior_balance.*重複'):
+                self.build_text(self.text_with_duplicate_amount(second))
+
+    def test_duplicate_synthetic_flag_or_case_array_is_rejected(self):
+        for text in ['{"synthetic":false,"synthetic":true,"cases":' + json.dumps(DATA['cases']) + '}',
+                     '{"synthetic":true,"cases":[],"cases":' + json.dumps(DATA['cases']) + '}']:
+            with self.subTest(text=text[:45]), self.assertRaisesRegex(ValueError, '重複'):
+                self.build_text(text)
+
+    def test_escaped_duplicate_field_name_is_rejected(self):
+        text = self.text_with_duplicate_amount(200000000)
+        text = text.replace('"prior_balance": 200000000', '"prior\\u005fbalance": 200000000', 1)
+        with self.assertRaisesRegex(ValueError, 'prior_balance.*重複'):
+            self.build_text(text)
+
+    def test_duplicate_nested_metadata_is_rejected(self):
+        text = json.dumps(DATA).replace('"synthetic": true', '"synthetic": true, "metadata": {"説明":"架空", "説明":"別の架空"}', 1)
+        with self.assertRaisesRegex(ValueError, '説明.*重複'):
+            self.build_text(text)
+
+    def test_duplicate_cli_preserves_existing_reports_and_creates_no_output(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-audit-cli-') as temp:
+            source = Path(temp) / 'input.json'
+            source.write_text(self.text_with_duplicate_amount(200000000), encoding='utf-8')
+            out = Path(temp) / 'existing'
+            out.mkdir()
+            before = {name: ('synthetic previous ' + name).encode() for name in ['index.html', 'results.json', 'results.csv']}
+            for name, data in before.items():
+                (out / name).write_bytes(data)
+            for destination in [out, Path(temp) / 'new']:
+                result = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(Path(__file__).parent / 'demo.py'), '--input', str(source), '--out', str(destination)], capture_output=True, text=True, encoding='utf-8')
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, '')
+                self.assertIn('prior_balance', result.stderr)
+                self.assertIn('重複', result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
+            self.assertEqual({name: (out / name).read_bytes() for name in before}, before)
+            self.assertFalse((Path(temp) / 'new').exists())
+
+    def test_shared_field_names_in_separate_cases_and_bom_remain_valid(self):
+        results = self.build_text('\ufeff' + json.dumps(DATA, ensure_ascii=False))
+        self.assertEqual(len(results), 4)
+        self.assertEqual(results[0]['estimated_interest'], 2000000)
+        self.assertEqual(results[0]['difference'], 300000)
 
 
 if __name__ == '__main__':
