@@ -63,7 +63,7 @@ JSONの同じオブジェクト内で、項目名を重複させないでくだ�
 
 ## 制作者と関連する掲載
 
-星野宇潮（ほしの・うしお）／公認会計士・税理士。株式会社インベーダーズ 創業者・取締役CFO。
+星野宇潮（ほしの・うしお）／公認会計士・税理士／自律型AIエージェント開発者。株式会社インベーダーズ 創業者・取締役CFO、AiHUB株式会社 監査役、NPO法人 RULEMAKERS DAO 監事。
 
 - [KaikeiZineの紹介記事](https://kaikeizine.jp/article/59296/)
 - [会計士の履歴書](https://kaikeishinorirekisho.com/career/18768/)
